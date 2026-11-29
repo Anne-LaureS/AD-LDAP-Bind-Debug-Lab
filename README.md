@@ -23,8 +23,8 @@ LDAP-App-Role-Audit et IAM-JML-Lifecycle.
 Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"wrappingWidth":300,"nodeSpacing":30,"rankSpacing":45},"themeVariables":{"fontSize":"17px","lineColor":"#8c959f","primaryTextColor":"#1f2328","edgeLabelBackground":"#ffffff"}}}%%
-flowchart TB
+%%{init: {"flowchart":{"wrappingWidth":220}}}%%
+flowchart LR
   R["❓ « Invalid credentials » :<br/>mot de passe faux, compte verrouillé,<br/>expiré, désactivé ?"]:::risk
   S["New-TestScenarioAccount<br/>panne reproduite<br/>sur un compte jetable"]:::bind
   T["Test-LdapBind<br/>bind simple, anonyme, LDAPS"]:::bind
