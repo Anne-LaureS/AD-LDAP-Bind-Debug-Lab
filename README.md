@@ -3,6 +3,7 @@
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
 ![ActiveDirectory](https://img.shields.io/badge/Active%20Directory-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![LDAP](https://img.shields.io/badge/LDAP-Legacy%20Auth-0d1117?style=for-the-badge)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Anne-LaureS/AD-LDAP-Bind-Debug-Lab/tests.yml?branch=main&style=for-the-badge&label=Tests%205.1%20%C2%B7%207&logo=githubactions&logoColor=white)](https://github.com/Anne-LaureS/AD-LDAP-Bind-Debug-Lab/actions/workflows/tests.yml)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-0d1117?style=for-the-badge)](LICENSE)
 
 Labo de debug pour l'authentification **legacy** par bind LDAP simple contre Active Directory —
@@ -125,6 +126,19 @@ forcés à correspondre à l'hypothèse initiale :
   Windows PowerShell 5.1 lit mal les accents sans ce marqueur en tête de fichier.
 
 ---
+
+## ✅ Tests
+
+Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows PowerShell 5.1
+et sous PowerShell 7**, sans annuaire : les fonctions sont extraites des scripts par leur arbre syntaxique.
+
+| Fichier | Ce qui est vérifié |
+|---|---|
+| [`Diagnosis.Tests.ps1`](tests/Diagnosis.Tests.ps1) | Traduction des codes AD étendus (`52e`, `533`, `701`, `773`, `775`…) et des erreurs sans code (certificat LDAPS, serveur injoignable) ; nom des comptes de test sans accents |
+| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement ; UTF-8 avec BOM |
+
+L'analyse statique a fait retirer un mot de passe en clair : le mot de passe volontairement faux du scénario
+« compte verrouillé » est maintenant aléatoire et construit directement en `SecureString`.
 
 ## 📜 Licence
 
