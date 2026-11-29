@@ -18,6 +18,38 @@ courante à la demande sur un compte de test jetable.
 Testé contre le même lab Active Directory (Windows Server 2022, `DC1.society.local`) que
 LDAP-App-Role-Audit et IAM-JML-Lifecycle.
 
+## 🗺️ En un coup d'œil
+
+Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"wrappingWidth":300,"nodeSpacing":30,"rankSpacing":45},"themeVariables":{"fontSize":"17px","lineColor":"#8c959f","primaryTextColor":"#1f2328","edgeLabelBackground":"#ffffff"}}}%%
+flowchart TB
+  R["❓ « Invalid credentials » :<br/>mot de passe faux, compte verrouillé,<br/>expiré, désactivé ?"]:::risk
+  S["New-TestScenarioAccount<br/>panne reproduite<br/>sur un compte jetable"]:::bind
+  T["Test-LdapBind<br/>bind simple, anonyme, LDAPS"]:::bind
+  AD[("Active Directory")]:::ad
+  C["Code AD étendu<br/>data 52e, 533, 701, 773, 775"]:::bind
+  D["Diagnostic lisible<br/>+ remédiation (runbook)"]:::bind
+  OK["🔑 Okta-SSO-Debug-Lab<br/>même démarche pour OIDC / SAML"]:::okta
+  V["✅ Un diagnostic en une commande<br/>au lieu d'un ticket qui tourne"]:::value
+  R --> T
+  S --> AD
+  T --> AD --> C --> D --> V
+  D -.- OK
+  classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
+  classDef ad fill:#ffffff,stroke:#8c959f,stroke-dasharray:4 3,color:#1f2328
+  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
+  classDef rec fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1f2328
+  classDef jml fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#1f2328
+  classDef pam fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#1f2328
+  classDef okta fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1f2328
+  classDef bind fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#1f2328
+  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
+  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
+```
+
 ## ⚙️ Les scripts
 
 | Script | Rôle |
