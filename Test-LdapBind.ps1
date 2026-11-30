@@ -134,6 +134,7 @@ try {
         # la vraie chaîne de certificats présentée par le serveur au lieu de deviner.
         $ldapConnection.SessionOptions.VerifyServerCertificate = {
             param($conn, $cert)
+            $null = $conn   # imposé par la signature du callback, non utilisé
             try {
                 # Le callback reçoit un X509Certificate (classe de base) ; X509Chain.Build()
                 # attend un X509Certificate2 — sans cette conversion explicite, l'appel lève

@@ -1,0 +1,68 @@
+# Tests des scripts : traduction des codes d'erreur AD en diagnostic, analyse statique.
+# provisioning rejoué, analyse statique. Sous Windows PowerShell 5.1 et sous
+# PowerShell 7 : les scripts doivent donner le même résultat dans les deux.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  pester:
+    name: Pester (${{ matrix.shell == 'powershell' && 'Windows PowerShell 5.1' || 'PowerShell 7' }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+        working-directory: IAM-JML-Lifecycle
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: IAM-JML-Lifecycle
+
+      # Audit des rôles et criticité lus par Get-ProvisioningCatalog.ps1 (dépôts voisins, publics).
+      - uses: actions/checkout@v4
+        with:
+          repository: Anne-LaureS/LDAP-App-Role-Audit
+          path: LDAP-App-Role-Audit
+      - uses: actions/checkout@v4
+        with:
+          repository: Anne-LaureS/IAM-Access-Recertification
+          path: IAM-Access-Recertification
+
+      - name: Modules de test (versions figées)
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+          # Certaines images de runner n'ont pas PowerShell Gallery enregistré pour Windows PowerShell 5.1.
+          if (-not (Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue)) { Register-PSRepository -Default }
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force -SkipPublisherCheck -AllowClobber
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+
+      - name: Tests
+        run: |
+          Import-Module Pester -RequiredVersion 6.2.0
+          $PSVersionTable.PSVersion
+          $c = New-PesterConfiguration
+          $c.Run.Path = 'tests'
+          $c.Run.Exit = $true
+          $c.Output.Verbosity = 'Detailed'
+          $c.TestResult.Enabled = $true
+          $c.TestResult.OutputPath = 'test-results.xml'
+          Invoke-Pester -Configuration $c
+
+      - name: Résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-${{ matrix.shell }}
+          path: IAM-JML-Lifecycle/test-results.xml

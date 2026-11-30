@@ -152,7 +152,9 @@ try {
             # qui résulte de LockoutThreshold échecs de bind consécutifs (5 sur ce lab). On
             # provoque donc le verrouillage en rejouant le vrai scénario côté client, avec un
             # mot de passe volontairement faux, plutôt que de simuler l'effet.
-            $wrongPassword = ConvertTo-SecureString "MotDePasseSciemmentFaux1!" -AsPlainText -Force
+            # Mot de passe faux, aléatoire, construit directement en SecureString : jamais en clair.
+            $wrongPassword = New-Object System.Security.SecureString
+            foreach ($c in ("Faux-" + [guid]::NewGuid().ToString()).ToCharArray()) { $wrongPassword.AppendChar($c) }
             for ($i = 1; $i -le 5; $i++) {
                 & (Join-Path $PSScriptRoot "Test-LdapBind.ps1") -BindDN "$samAccountName@society.local" -Password $wrongPassword -LdapServer $Server | Out-Null
             }
