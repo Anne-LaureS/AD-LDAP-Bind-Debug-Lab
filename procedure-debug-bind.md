@@ -1,4 +1,4 @@
-# Procédure de debug — bind LDAP/AD
+# 🩺 Procédure de debug — bind LDAP/AD
 
 Runbook pour diagnostiquer un échec d'authentification par bind LDAP simple contre Active
 Directory — le cas d'une application qui authentifie ses utilisateurs directement contre
@@ -7,7 +7,7 @@ l'annuaire (VPN, Wi-Fi RADIUS, appli interne), sans passer par un SSO fédéré.
 Toutes les commandes ci-dessous s'exécutent depuis la racine du repo. Remplacez
 `DC1.society.local` par votre contrôleur de domaine.
 
-## 0. Avant de commencer — préparer un compte de test
+## 🧪 0. Avant de commencer — préparer un compte de test
 
 Ne jamais diagnostiquer sur un compte réel : les scénarios ci-dessous désactivent, expirent ou
 verrouillent volontairement un compte.
@@ -20,7 +20,7 @@ $testPwd = Read-Host -AsSecureString -Prompt "Mot de passe du compte de test"
 (`-Scenario` accepte `Disabled`, `ExpiredAccount`, `ExpiredPassword`, `Locked` — un compte par
 scénario ou le même compte réinitialisé entre deux essais, au choix.)
 
-## 1. Identifiants invalides (`data 52e`)
+## 🔑 1. Identifiants invalides (`data 52e`)
 
 ```powershell
 .\Test-LdapBind.ps1 -BindDN "btest@society.local" -Password (Read-Host -AsSecureString)
@@ -36,7 +36,7 @@ un compte verrouillé (voir section 4) qui masque l'erreur réelle sous un messa
 
 ![Bind réussi une fois le bon mot de passe utilisé](screenshots/scenario1-8-bind-success.png)
 
-## 2. Compte désactivé (`data 533`)
+## 🚫 2. Compte désactivé (`data 533`)
 
 ```powershell
 .\New-TestScenarioAccount.ps1 -FirstName "Bind" -LastName "Test" -Password $testPwd -Scenario Disabled
@@ -60,7 +60,7 @@ Enable-ADAccount -Identity btest -Server DC1.society.local -Credential (Get-Cred
 
 ![Bind réussi après réactivation du compte](screenshots/scenario2-enabled-success.png)
 
-## 3. Compte expiré (`data 701`)
+## ⌛ 3. Compte expiré (`data 701`)
 
 ```powershell
 .\New-TestScenarioAccount.ps1 -FirstName "Bind" -LastName "Test" -Password $testPwd -Scenario ExpiredAccount
@@ -79,7 +79,7 @@ Clear-ADAccountExpiration -Identity btest -Server DC1.society.local -Credential 
 
 Bind réussi une fois l'expiration levée (`Success: True`).
 
-## 4. Compte verrouillé (`data 775`)
+## 🔒 4. Compte verrouillé (`data 775`)
 
 ```powershell
 .\New-TestScenarioAccount.ps1 -FirstName "Bind" -LastName "Test" -Password $testPwd -Scenario Locked
@@ -107,7 +107,7 @@ Unlock-ADAccount -Identity btest -Server DC1.society.local -Credential (Get-Cred
 
 ![Bind réussi après déverrouillage](screenshots/scenario4-unlock-success.png)
 
-## 5. Mot de passe à changer / expiré (`data 532` ou `773`)
+## 🔄 5. Mot de passe à changer / expiré (`data 532` ou `773`)
 
 ```powershell
 .\New-TestScenarioAccount.ps1 -FirstName "Bind" -LastName "Test" -Password $testPwd -Scenario ExpiredPassword
@@ -129,7 +129,7 @@ Set-ADAccountPassword -Identity btest -NewPassword $testPwd -Reset -Server DC1.s
 
 ![Bind réussi après réinitialisation du mot de passe](screenshots/scenario5-reset-success.png)
 
-## 6. Bind anonyme et lecture anonyme de l'annuaire
+## 👻 6. Bind anonyme et lecture anonyme de l'annuaire
 
 ```powershell
 .\Test-LdapBind.ps1 -LdapServer DC1.society.local -CheckAnonymous
@@ -149,7 +149,7 @@ identifiants.
 **Remédiation si lecture possible** : vérifier `dsHeuristics` / les ACL du groupe "Anonymous
 Logon" par défaut, restreindre l'accès en lecture anonyme.
 
-## 7. LDAPS non configuré
+## 🔐 7. LDAPS non configuré
 
 ```powershell
 .\Test-LdapBind.ps1 -BindDN "btest@society.local" -Password $testPwd -UseTls
@@ -197,7 +197,7 @@ théorie) :
 
 ![Bind LDAPS réussi après déploiement du certificat et correction des bugs de validation](screenshots/scenario7-ldaps-success-after-fix.png)
 
-## 8. Mauvais format de DN
+## 🔤 8. Mauvais format de DN
 
 ```powershell
 .\Test-LdapBind.ps1 -BindDN "btest" -Password $testPwd
