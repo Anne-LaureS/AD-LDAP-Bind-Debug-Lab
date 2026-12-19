@@ -51,6 +51,23 @@ flowchart LR
   classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
 ```
 
+## 🗂️ Structure du repo
+
+```text
+AD-LDAP-Bind-Debug-Lab/
+├── .github/                       # CI GitHub Actions (tests 5.1 et 7) (1 fichier)
+├── screenshots/                   # captures des 8 scénarios (14 fichiers)
+├── tests/                         # tests Pester
+│   ├── Diagnosis.Tests.ps1        # le diagnostic reconnaît chaque cause d'échec
+│   └── Quality.Tests.ps1          # analyse statique de tous les scripts (PSScriptAnalyzer)
+├── LICENSE                        # Licence MIT
+├── New-TestScenarioAccount.ps1    # crée un compte de test jetable dans un état de panne donné
+├── procedure-debug-bind.md        # procédure de diagnostic pas à pas
+├── PSScriptAnalyzerSettings.psd1  # réglages de l'analyse statique
+├── README.md                      # ce document
+└── Test-LdapBind.ps1              # teste un bind LDAP et explique la cause de l'échec
+```
+
 ## ⚙️ Les scripts
 
 | Script | Rôle |
@@ -126,23 +143,6 @@ forcés à correspondre à l'hypothèse initiale :
   Windows PowerShell 5.1 lit mal les accents sans ce marqueur en tête de fichier.
 
 ---
-
-## 🗂️ Structure du repo
-
-```text
-AD-LDAP-Bind-Debug-Lab/
-├── .github/                       # CI GitHub Actions (tests 5.1 et 7) (1 fichier)
-├── screenshots/                   # captures des 8 scénarios (14 fichiers)
-├── tests/                         # tests Pester
-│   ├── Diagnosis.Tests.ps1        # le diagnostic reconnaît chaque cause d'échec
-│   └── Quality.Tests.ps1          # analyse statique de tous les scripts (PSScriptAnalyzer)
-├── LICENSE                        # Licence MIT
-├── New-TestScenarioAccount.ps1    # crée un compte de test jetable dans un état de panne donné
-├── procedure-debug-bind.md        # procédure de diagnostic pas à pas
-├── PSScriptAnalyzerSettings.psd1  # réglages de l'analyse statique
-├── README.md                      # ce document
-└── Test-LdapBind.ps1              # teste un bind LDAP et explique la cause de l'échec
-```
 
 ## ✅ Tests
 
