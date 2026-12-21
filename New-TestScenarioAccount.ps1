@@ -6,7 +6,7 @@
 .DESCRIPTION
     Sert uniquement à préparer les scénarios du runbook (procedure-debug-bind.md) : un compte
     créé ici n'a aucune vocation à représenter une vraie identité (contrairement à
-    IAM-JML-Lifecycle) — il n'a pas de groupe, pas de département, juste un état de compte
+    IAM-JML-Lifecycle) : il n'a pas de groupe, pas de département, juste un état de compte
     permettant de provoquer un code d'erreur AD précis au bind.
 
 .PARAMETER FirstName
@@ -16,7 +16,7 @@
     Nom du compte de test.
 
 .PARAMETER Password
-    Mot de passe à poser sur le compte (SecureString) — choisi par vous plutôt que généré
+    Mot de passe à poser sur le compte (SecureString) : choisi par vous plutôt que généré
     aléatoirement, pour pouvoir le réutiliser dans plusieurs commandes Test-LdapBind.ps1.
 
 .PARAMETER Scenario
@@ -28,7 +28,7 @@
     Contrôleur de domaine cible. DC1.society.local par défaut.
 
 .PARAMETER TestOU
-    OU où créer le compte. OU=Utilisateurs-Test,DC=society,DC=local par défaut — les comptes
+    OU où créer le compte. OU=Utilisateurs-Test,DC=society,DC=local par défaut : les comptes
     créés ici sont, par nature, des comptes de test jetables.
 
 .PARAMETER Credential
@@ -112,7 +112,7 @@ try {
         }
         catch {
             # New-ADUser peut créer l'objet AVANT d'échouer sur le mot de passe (ex: politique
-            # de complexité non respectée) — un objet à moitié configuré resterait sinon dans
+            # de complexité non respectée) : un objet à moitié configuré resterait sinon dans
             # l'annuaire et fausserait silencieusement toutes les tentatives suivantes (la
             # branche "compte existant" ci-dessous le retrouverait et tenterait de le réparer
             # au lieu de repartir propre). On nettoie ce résidu avant de remonter l'erreur.
@@ -122,10 +122,10 @@ try {
         }
     }
     else {
-        # Repart d'un état propre avant d'appliquer le scénario demandé — un compte réutilisé
+        # Repart d'un état propre avant d'appliquer le scénario demandé : un compte réutilisé
         # d'un scénario précédent (ex: désactivé) fausserait le test suivant. -ErrorAction Stop
         # partout : ces cmdlets AD lèvent des exceptions terminales qui contournent
-        # SilentlyContinue (même piège que dans IAM-JML-Lifecycle) — les avaler ferait échouer
+        # SilentlyContinue (même piège que dans IAM-JML-Lifecycle) : les avaler ferait échouer
         # une étape plus tard avec un message sans rapport avec la vraie cause.
         Set-ADAccountControl -Identity $samAccountName -Server $Server -Credential $Credential -Enabled $true -AccountNotDelegated $false -ErrorAction Stop
         Enable-ADAccount -Identity $samAccountName -Server $Server -Credential $Credential -ErrorAction Stop

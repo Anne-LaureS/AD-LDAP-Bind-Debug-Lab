@@ -1,12 +1,12 @@
 ﻿<#
 .SYNOPSIS
-    Tente un bind LDAP et traduit l'erreur AD étendue en diagnostic humain — le pendant
+    Tente un bind LDAP et traduit l'erreur AD étendue en diagnostic humain : le pendant
     "auth legacy" du debug SSO moderne (OIDC/SAML) fait dans Okta-SSO-Debug-Lab.
 
 .DESCRIPTION
     Une application qui authentifie ses utilisateurs par bind LDAP simple reçoit, en cas
     d'échec, une exception .NET dont le message contient un code AD étendu au format
-    "data XXX" (ex: "80090308: LdapErr: ... data 52e, v...") — ce script extrait ce code et
+    "data XXX" (ex: "80090308: LdapErr: ... data 52e, v...") : ce script extrait ce code et
     affiche la cause probable/remédiation au lieu du message brut, à la manière d'un runbook
     de debug plutôt que d'un simple succès/échec.
 
@@ -28,12 +28,12 @@
     Port LDAP. 389 par défaut, 636 par défaut si -UseTls est utilisé sans préciser -Port.
 
 .PARAMETER UseTls
-    Bind via LDAPS (SSL/TLS) plutôt qu'en clair — fait apparaître une éventuelle erreur de
+    Bind via LDAPS (SSL/TLS) plutôt qu'en clair : fait apparaître une éventuelle erreur de
     confiance de certificat, distincte des codes d'erreur AD applicatifs.
 
 .PARAMETER CheckAnonymous
     Tente un bind anonyme (sans DN ni mot de passe) au lieu d'un bind authentifié, puis une
-    recherche derrière — un bind anonyme qui réussit est le comportement PAR DÉFAUT du
+    recherche derrière : un bind anonyme qui réussit est le comportement PAR DÉFAUT du
     protocole LDAP/AD, pas un problème en soi. Ce qui compte est de savoir si cette session
     anonyme peut ensuite LIRE du contenu réel de l'annuaire (risque réel) ou pas
     (comportement par défaut inoffensif).
@@ -68,12 +68,12 @@ param(
 
 Add-Type -AssemblyName System.DirectoryServices.Protocols
 
-# Table de correspondance des codes d'erreur AD étendus (RFC 4511 + extensions Microsoft) —
+# Table de correspondance des codes d'erreur AD étendus (RFC 4511 + extensions Microsoft) :
 # le code "data XXX" est une sous-erreur Windows au sein d'un résultat LDAP générique
 # (le plus souvent invalidCredentials), qui ne dit sinon rien sur la cause réelle.
 $adErrorCodes = @{
-    '525' = "Utilisateur introuvable — DN/identifiant mal formé ou compte inexistant"
-    '52e' = "Identifiants invalides — mot de passe incorrect (ou DN correct mais mauvais mot de passe)"
+    '525' = "Utilisateur introuvable : DN/identifiant mal formé ou compte inexistant"
+    '52e' = "Identifiants invalides : mot de passe incorrect (ou DN correct mais mauvais mot de passe)"
     '530' = "Connexion refusée à cette heure (restriction horaire du compte)"
     '531' = "Connexion refusée depuis ce poste (restriction de station de travail)"
     '532' = "Mot de passe expiré"
@@ -90,15 +90,15 @@ function Get-AdErrorDiagnosis {
         if ($adErrorCodes.ContainsKey($code)) {
             return [PSCustomObject]@{ Code = $code; Diagnosis = $adErrorCodes[$code] }
         }
-        return [PSCustomObject]@{ Code = $code; Diagnosis = "Code AD non catalogué — voir la référence Microsoft des codes d'erreur LDAP" }
+        return [PSCustomObject]@{ Code = $code; Diagnosis = "Code AD non catalogué : voir la référence Microsoft des codes d'erreur LDAP" }
     }
     if ($ErrorMessage -match 'certificate|trust|SSL|TLS') {
-        return [PSCustomObject]@{ Code = ""; Diagnosis = "Erreur de confiance du certificat LDAPS — certificat manquant, auto-signé ou non approuvé par ce poste" }
+        return [PSCustomObject]@{ Code = ""; Diagnosis = "Erreur de confiance du certificat LDAPS : certificat manquant, auto-signé ou non approuvé par ce poste" }
     }
     if ($ErrorMessage -match "n'est pas disponible|unavailable|server down|active refusé|connection refused") {
-        return [PSCustomObject]@{ Code = ""; Diagnosis = "Serveur LDAP injoignable sur ce port — pour du LDAPS (636), signifie le plus souvent qu'aucun certificat LDAPS n'est configuré sur ce contrôleur de domaine, donc le service n'écoute pas du tout sur ce port (plus fondamental qu'un certificat simplement non approuvé)" }
+        return [PSCustomObject]@{ Code = ""; Diagnosis = "Serveur LDAP injoignable sur ce port : pour du LDAPS (636), signifie le plus souvent qu'aucun certificat LDAPS n'est configuré sur ce contrôleur de domaine, donc le service n'écoute pas du tout sur ce port (plus fondamental qu'un certificat simplement non approuvé)" }
     }
-    return [PSCustomObject]@{ Code = ""; Diagnosis = "Pas de code AD reconnu dans le message — voir l'erreur brute ci-dessous" }
+    return [PSCustomObject]@{ Code = ""; Diagnosis = "Pas de code AD reconnu dans le message : voir l'erreur brute ci-dessous" }
 }
 
 $result = [PSCustomObject]@{
@@ -128,7 +128,7 @@ try {
     $certDiagnostic = $null
     if ($UseTls) {
         # Le message .NET générique ("le serveur LDAP n'est pas disponible") est utilisé aussi
-        # bien pour "rien n'écoute" que pour un échec de négociation TLS — impossible de les
+        # bien pour "rien n'écoute" que pour un échec de négociation TLS : impossible de les
         # distinguer depuis le message d'exception seul une fois le port confirmé joignable
         # (Test-NetConnection). En fournissant notre propre callback de validation, on inspecte
         # la vraie chaîne de certificats présentée par le serveur au lieu de deviner.
@@ -137,13 +137,13 @@ try {
             $null = $conn   # imposé par la signature du callback, non utilisé
             try {
                 # Le callback reçoit un X509Certificate (classe de base) ; X509Chain.Build()
-                # attend un X509Certificate2 — sans cette conversion explicite, l'appel lève
+                # attend un X509Certificate2 : sans cette conversion explicite, l'appel lève
                 # une exception silencieusement avalée par la frontière native LDAP/Schannel,
                 # qui retombe alors sur un message générique ("serveur non disponible") sans
                 # rapport avec la vraie cause.
                 $cert2 = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($cert)
                 $chain = New-Object System.Security.Cryptography.X509Certificates.X509Chain
-                # RevocationMode = NoCheck : choix assumé, pas un raccourci caché — la CA de ce
+                # RevocationMode = NoCheck : choix assumé, pas un raccourci caché, la CA de ce
                 # lab (interne, société.local) ne publie pas de CRL accessible depuis ce poste,
                 # comme beaucoup de CA internes à faible enjeu en entreprise. La vérification de
                 # révocation reste pertinente pour une CA publique/externe, pas ici.
@@ -183,12 +183,12 @@ try {
     if ($UseTls -and $certDiagnostic) {
         $result.CertSubject = $certDiagnostic.Subject
         $result.CertChainStatus = $certDiagnostic.ChainStatus
-        Write-Host "Certificat serveur : $($certDiagnostic.Subject) (expire le $($certDiagnostic.NotAfter)) — $($certDiagnostic.ChainStatus)" -ForegroundColor DarkGray
+        Write-Host "Certificat serveur : $($certDiagnostic.Subject) (expire le $($certDiagnostic.NotAfter)), $($certDiagnostic.ChainStatus)" -ForegroundColor DarkGray
     }
 
     if ($CheckAnonymous) {
         # Un bind anonyme qui réussit est le comportement PAR DÉFAUT du protocole LDAP (RFC
-        # 4513) et d'AD — ce que la sécurité restreint réellement par défaut, c'est la LECTURE
+        # 4513) et d'AD : ce que la sécurité restreint réellement par défaut, c'est la LECTURE
         # qui suit, pas le bind lui-même. S'arrêter au bind réussi pour crier "mauvaise
         # configuration" serait un faux positif : il faut vérifier si une recherche anonyme
         # renvoie vraiment du contenu de l'annuaire.
@@ -208,25 +208,25 @@ try {
         }
 
         if ($canRead) {
-            Write-Host "=== Bind anonyme ACCEPTÉ et lecture du contenu de l'annuaire possible par $LdapServer`:$Port — RISQUE RÉEL ===" -ForegroundColor Red
-            $result.Diagnosis = "Bind anonyme accepté ET lecture anonyme du contenu de l'annuaire possible — mauvaise configuration de sécurité réelle, pas seulement le bind par défaut"
+            Write-Host "=== Bind anonyme ACCEPTÉ et lecture du contenu de l'annuaire possible par $LdapServer`:$Port : RISQUE RÉEL ===" -ForegroundColor Red
+            $result.Diagnosis = "Bind anonyme accepté ET lecture anonyme du contenu de l'annuaire possible : mauvaise configuration de sécurité réelle, pas seulement le bind par défaut"
         }
         else {
-            Write-Host "=== Bind anonyme accepté (normal) mais lecture du contenu refusée par $LdapServer`:$Port — comportement par défaut, pas un risque ===" -ForegroundColor Green
-            $result.Diagnosis = "Bind anonyme accepté (comportement RFC/AD par défaut) mais aucune lecture possible ensuite — pas un risque de sécurité en soi"
+            Write-Host "=== Bind anonyme accepté (normal) mais lecture du contenu refusée par $LdapServer`:$Port : comportement par défaut, pas un risque ===" -ForegroundColor Green
+            $result.Diagnosis = "Bind anonyme accepté (comportement RFC/AD par défaut) mais aucune lecture possible ensuite : pas un risque de sécurité en soi"
         }
     }
     else {
         Write-Host "=== Bind réussi : $BindDN sur $LdapServer`:$Port ===" -ForegroundColor Green
-        $result.Diagnosis = "Bind réussi — identifiants et configuration corrects"
+        $result.Diagnosis = "Bind réussi : identifiants et configuration corrects"
     }
 }
 catch {
     # .Bind() appelé comme méthode .NET directe : si elle lève, PowerShell enveloppe
     # l'exception réelle dans une MethodInvocationException dont le .Message est un texte
     # générique et LOCALISÉ (ex: "Les informations d'identification fournies ne sont pas
-    # valides"), sans le code "data XXX". La vraie LdapException — avec le détail serveur
-    # complet — est dans .InnerException, et son code est dans la propriété
+    # valides"), sans le code "data XXX". La vraie LdapException : avec le détail serveur
+    # complet : est dans .InnerException, et son code est dans la propriété
     # ServerErrorMessage, pas Message. Sans ça, le diagnostic ne trouve jamais aucun code sous
     # un OS/.NET localisé en français.
     $innerException = $_.Exception.InnerException
@@ -242,13 +242,13 @@ catch {
     $result.RawError = $diagnosticText
 
     if ($CheckAnonymous) {
-        Write-Host "=== Bind anonyme REFUSÉ par $LdapServer`:$Port — comportement attendu ===" -ForegroundColor Green
+        Write-Host "=== Bind anonyme REFUSÉ par $LdapServer`:$Port : comportement attendu ===" -ForegroundColor Green
         $result.Success = $false
         $result.Diagnosis = "Bind anonyme correctement refusé"
     }
     else {
         if ($UseTls -and $certDiagnostic -and $certDiagnostic.ChainStatus -ne "Chaîne valide") {
-            # Le callback de validation a bien reçu un certificat du serveur — l'échec vient
+            # Le callback de validation a bien reçu un certificat du serveur : l'échec vient
             # donc réellement de la chaîne de confiance, pas d'un port fermé, quel que soit le
             # message générique .NET renvoyé par ailleurs. On privilégie ce diagnostic précis.
             $result.CertSubject = $certDiagnostic.Subject

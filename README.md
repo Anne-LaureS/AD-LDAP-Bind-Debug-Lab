@@ -6,10 +6,10 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/Anne-LaureS/AD-LDAP-Bind-Debug-Lab/tests.yml?branch=main&style=for-the-badge&label=Tests%205.1%20%C2%B7%207&logo=githubactions&logoColor=white)](https://github.com/Anne-LaureS/AD-LDAP-Bind-Debug-Lab/actions/workflows/tests.yml)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-0d1117?style=for-the-badge)](LICENSE)
 
-Labo de debug pour l'authentification **legacy** par bind LDAP simple contre Active Directory —
+Labo de debug pour l'authentification **legacy** par bind LDAP simple contre Active Directory :
 le counterpart de [Okta-SSO-Debug-Lab](https://github.com/Anne-LaureS/Okta-SSO-Debug-Lab) (OIDC/SAML)
 pour les applications qui authentifient encore leurs utilisateurs directement contre l'annuaire
-(VPN, Wi-Fi RADIUS, applis internes) plutôt que via un SSO fédéré — un pattern toujours très
+(VPN, Wi-Fi RADIUS, applis internes) plutôt que via un SSO fédéré : un pattern toujours très
 répandu en entreprise à côté du SSO moderne.
 
 Plutôt que de renvoyer le message d'erreur .NET brut, ce labo traduit les codes d'erreur AD
@@ -76,7 +76,7 @@ AD-LDAP-Bind-Debug-Lab/
 | [`New-TestScenarioAccount.ps1`](New-TestScenarioAccount.ps1) | Prépare un compte de test jetable dans un état de panne donné (désactivé, expiré, verrouillé, mot de passe à changer) |
 
 Le détail de chaque scénario (commande, sortie attendue, remédiation) est dans
-[`procedure-debug-bind.md`](procedure-debug-bind.md) — le vrai contenu de ce repo est ce
+[`procedure-debug-bind.md`](procedure-debug-bind.md) : le vrai contenu de ce repo est ce
 runbook, les scripts ne font qu'automatiser sa reproduction.
 
 ## ▶️ Utilisation
@@ -92,7 +92,7 @@ runbook, les scripts ne font qu'automatiser sa reproduction.
 .\Test-LdapBind.ps1 -BindDN "jdupont@society.local" -Password (Read-Host -AsSecureString) -UseTls
 ```
 
-Ne jamais tester une panne (compte désactivé, verrouillé...) sur un compte réel — préparer un
+Ne jamais tester une panne (compte désactivé, verrouillé...) sur un compte réel : préparer un
 compte jetable dédié :
 
 ```powershell
@@ -100,7 +100,7 @@ $testPwd = Read-Host -AsSecureString -Prompt "Mot de passe du compte de test"
 .\New-TestScenarioAccount.ps1 -FirstName "Bind" -LastName "Test" -Password $testPwd -Scenario Locked
 ```
 
-(`$pwd` est une variable automatique PowerShell — le répertoire courant — évitez ce nom, un
+(`$pwd` est une variable automatique PowerShell, le répertoire courant, évitez ce nom, un
 `cd` l'écraserait silencieusement.)
 
 Voir [`procedure-debug-bind.md`](procedure-debug-bind.md) pour les 8 scénarios complets
@@ -109,17 +109,17 @@ anonyme, LDAPS sans certificat, mauvais format de DN).
 
 ## 📊 Exemple de bout en bout
 
-Les 8 scénarios du runbook ont été exécutés pour de vrai contre `DC1.society.local` — captures
+Les 8 scénarios du runbook ont été exécutés pour de vrai contre `DC1.society.local` : captures
 et résultats réels dans [`procedure-debug-bind.md`](procedure-debug-bind.md). Deux résultats
 sont différents de ce qui était prévu au départ, corrigés/documentés tels quels plutôt que
 forcés à correspondre à l'hypothèse initiale :
 
 - **Bind anonyme** : accepté par défaut (normal, RFC LDAP), mais la lecture du contenu de
-  l'annuaire ensuite est correctement refusée — pas un risque sur ce lab. Le script a été
+  l'annuaire ensuite est correctement refusée : pas un risque sur ce lab. Le script a été
   corrigé pour tester la lecture réelle plutôt que de s'arrêter au bind seul (un bind anonyme
   réussi n'est pas en soi une faute de sécurité).
 - **Mauvais format de DN** : un `sAMAccountName` nu (`btest` au lieu d'un UPN/DN complet)
-  renvoie `data 52e` (mauvais mot de passe) et non `data 525` (utilisateur introuvable) —
+  renvoie `data 52e` (mauvais mot de passe) et non `data 525` (utilisateur introuvable) :
   le client LDAP .NET/Windows semble le résoudre implicitement. Enseignement documenté tel
   quel : le code d'erreur seul ne suffit pas à diagnostiquer un problème de format de DN,
   ça dépend du client LDAP utilisé par l'application.
@@ -127,19 +127,19 @@ forcés à correspondre à l'hypothèse initiale :
 ## 🔐 Sécurité & précautions
 
 - `System.DirectoryServices.Protocols` plutôt que le module `ActiveDirectory` pour
-  `Test-LdapBind.ps1` — on simule ici un client applicatif qui s'authentifie, pas un outil
+  `Test-LdapBind.ps1` : on simule ici un client applicatif qui s'authentifie, pas un outil
   d'administration ; `New-TestScenarioAccount.ps1`, lui, utilise le module `ActiveDirectory`
   puisqu'il doit réellement créer/configurer un compte (même choix que IAM-JML-Lifecycle).
 - Mot de passe toujours saisi via `SecureString` (`Read-Host -AsSecureString`), jamais en
   argument de ligne de commande en clair.
-- Les comptes de test sont créés dans `OU=Utilisateurs-Test` — jamais sur un compte réel,
+- Les comptes de test sont créés dans `OU=Utilisateurs-Test` : jamais sur un compte réel,
   jamais sur les comptes utilisés par les autres repos du portfolio.
 - Le scénario `Locked` déclenche un vrai verrouillage AD (5 échecs, conforme à la politique du
-  domaine) plutôt que de le simuler — se déverrouille automatiquement après 30 minutes ou via
+  domaine) plutôt que de le simuler : se déverrouille automatiquement après 30 minutes ou via
   `Unlock-ADAccount`.
 - Le scénario `ExpiredPassword` force `pwdLastSet=0` plutôt que d'attendre une expiration
-  naturelle à 60 jours — raccourci assumé et documenté, pas un contournement caché.
-- **Fichiers `.ps1` en UTF-8 avec BOM** dès leur création, comme le reste du portfolio —
+  naturelle à 60 jours : raccourci assumé et documenté, pas un contournement caché.
+- **Fichiers `.ps1` en UTF-8 avec BOM** dès leur création, comme le reste du portfolio :
   Windows PowerShell 5.1 lit mal les accents sans ce marqueur en tête de fichier.
 
 ---
